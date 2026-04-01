@@ -1,0 +1,46 @@
+# ============================================================
+# RLVER Launcher Config
+# Fill this file out, then run: python launch.py
+# ============================================================
+
+run:  # run settings
+  name: "rlver_run_001"          # experiment name -- used for log dirs and output naming
+  mode: "train"                  # train | eval
+
+cluster:  # cluster settings
+  type: "ray"                    # ray | slurm (slurm generates sbatch file and exits)
+  ray:                            # ray settings
+    chief_ip: "127.0.0.1"        # head node IP; 127.0.0.1 = single-node local run
+    port: 6379                    # ray head port
+    worker_ips: []                # list of worker node IPs for multi-node; empty = single node
+  slurm:                          # slurm settings
+    partition: "gpu"             # SLURM partition name on their cluster
+    nodes: 2                      # number of nodes
+    gpus_per_node: 8              # GPUs per node
+    cpus_per_task: 8              # CPUs per task
+    mem: "256G"                   # memory per node
+    time: "48:00:00"             # wall time limit
+    account: ""                  # SLURM account/project; leave blank if not required
+    extra_flags: []               # additional raw #SBATCH flags e.g. ["--exclusive", "--qos=high"]
+
+hardware:  # hardware layout
+  gpus_per_node: 8                # total GPUs available per node
+  tensor_parallel_size: 4         # tensor parallel size
+  data_parallel_size: 2           # data parallel size per node
+
+model:  # model settings
+  path: "/path/to/base/model"     # HuggingFace model ID or absolute local path
+  think_mode: false               # true enables Think-then-Say scaffold (IF_THINK=True)
+
+algorithm:  # algorithm settings
+  type: "ppo"                     # ppo | grpo
+  grpo_rollout_n: 4               # number of rollouts per prompt; only used when type=grpo
+
+data:  # data settings
+  train_profile: "data/test_profile.jsonl"  # path to training profile data
+  output_dir: "outputs/"          # base output directory
+
+training:  # training settings
+  total_epochs: 3                 # total epochs
+  save_steps: 100                 # save checkpoint every N steps
+  log_steps: 10                   # validation/log frequency in steps
